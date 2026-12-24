@@ -45,8 +45,9 @@ jobs:
         shell: bash
         run: |
           source "$IDF_PATH/export.sh"
-          ARGS=("${{ inputs.board }}" --language "${{ inputs.language }}")
-          if [ -n "${{ inputs.name }}" ]; then ARGS+=(--name "${{ inputs.name }}"); fi
+          NAME="${{ inputs.name }}"
+          if [ -z "$NAME" ]; then NAME="${{ inputs.board }}"; fi
+          ARGS=("${{ inputs.board }}" --name "$NAME" --language "${{ inputs.language }}")
           if [ -n "${{ inputs.wake_word }}" ]; then ARGS+=(--wake-word "${{ inputs.wake_word }}"); fi
           python scripts/build.py "${ARGS[@]}"
 
