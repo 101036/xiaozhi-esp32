@@ -1,0 +1,58 @@
+name: Build One Board (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      board:
+        description: '板型目录名，如 bread-compact-wifi / esp-box-3'
+        required: true
+        default: 'bread-compact-wifi'
+        type: string
+      language:
+        description: '固件语言'
+        required: true
+        default: 'zh-CN'
+        type: choice
+        options:
+          - zh-CN
+          - zh-TW
+          - en-US
+          - ja-JP
+      wake_word:
+        description: '唤醒词模型（留空=默认 nihaoxiaozhi）'
+        required: false
+        default: ''
+        type: string
+      name:
+        description: 'build.name（可留空）'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          ARGS=("${{ inputs.board }}" --language "${{ inputs.language }}")
+          if [ -n "${{ inputs.name }}" ]; then ARGS+=(--name "${{ inputs.name }}"); fi
+          if [ -n "${{ inputs.wake_word }}" ]; then ARGS+=(--wake-word "${{ inputs.wake_word }}"); fi
+          python scripts/build.py "${ARGS[@]}"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: xiaozhi_${{ inputs.board }}_${{ inputs.language }}
+          path: build/merged-binary.bin
+          if-no-files-found: error
