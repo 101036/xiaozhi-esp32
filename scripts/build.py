@@ -345,6 +345,7 @@ def _wake_word_sdkconfig_options(
                 f'CONFIG_CUSTOM_WAKE_WORD="{pinyin}"',
                 f'CONFIG_CUSTOM_WAKE_WORD_DISPLAY="{display}"',
                 "CONFIG_CUSTOM_WAKE_WORD_THRESHOLD=20",
+                "CONFIG_SR_MN_CN_MULTINET6_QUANT=y",
             ],
             ["CONFIG_USE_CUSTOM_WAKE_WORD"],
         )
