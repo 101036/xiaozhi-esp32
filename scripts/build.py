@@ -330,6 +330,24 @@ def _wake_word_sdkconfig_options(
     target: str,
 ) -> tuple[str, list[str], list[str]]:
     """Map a wake-word model to implementation and model Kconfig options."""
+    raw_wake = wake_word.strip()
+    if raw_wake.lower().startswith("custom"):
+        parts = raw_wake.split(":", 1)
+        pinyin = (parts[1].strip() if len(parts) > 1 else "") or "ya ya"
+        display = "丫丫"
+        return (
+            "custom:" + pinyin,
+            [
+                "CONFIG_WAKE_WORD_DISABLED=n",
+                "CONFIG_USE_ESP_WAKE_WORD=n",
+                "CONFIG_USE_AFE_WAKE_WORD=n",
+                "CONFIG_USE_CUSTOM_WAKE_WORD=y",
+                f'CONFIG_CUSTOM_WAKE_WORD="{pinyin}"',
+                f'CONFIG_CUSTOM_WAKE_WORD_DISPLAY="{display}"',
+                "CONFIG_CUSTOM_WAKE_WORD_THRESHOLD=20",
+            ],
+            ["CONFIG_USE_CUSTOM_WAKE_WORD"],
+        )
     normalized = wake_word.strip().casefold().replace("-", "_")
     if normalized == "nihaoxiaozhi":
         normalized = (
